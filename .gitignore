@@ -1,1 +1,15 @@
-emb/
+*.img
+*.tar.bz2
+*.tar.gz
+*.tar
+*.xz
+*.iso
+emb/rootfs/
+emb/sdcard/fat/
+emb/sdcard/ext4/
+emb/linux-socfpga/
+emb/u-boot/
+*.o
+*.ko
+*.dtb
+zImage
