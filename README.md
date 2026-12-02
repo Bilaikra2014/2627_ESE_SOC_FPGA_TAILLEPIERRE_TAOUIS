@@ -75,16 +75,6 @@ none		    /tmp	tmpfs	defaults,noatime,mode=1777	0	0
 
 Une locale est un ensemble de paramètres régionaux utilisés par le système et les programmes : langue des messages, jeu de caractères (encodage), format des dates et des heures, séparateurs décimaux, monnaie, ordre de tri alphabétique, etc. en_US.UTF-8 signifie anglais américain avec l'encodage UTF-8. Sans locale correctement générée, certains programmes affichent des avertissements ou gèrent mal les caractères accentués.
 
-- Résumé de la configuration effectuée dans le chroot
-- Installation de vim, du serveur SSH (openssh-server), de haveged, net-tools, build-essential et device-tree-compiler.
-- Nom de machine défini dans /etc/hostname (de10-<initiales>).
-- Mot de passe root défini avec passwd.
-- /etc/fstab configuré.
-- Console série activée avec systemctl enable serial-getty@ttyS0.service.
-- Locale en_US.UTF-8 générée.
-- Réseau configuré dans /etc/network/interfaces (DHCP sur end0).
-- PermitRootLogin yes ajouté dans /etc/ssh/sshd_config.
-- Nettoyage (apt clean, suppression de qemu-arm-static), puis création de l'archive rootfs.tar.bz2.
 
 **Partitionner l'image**
 
