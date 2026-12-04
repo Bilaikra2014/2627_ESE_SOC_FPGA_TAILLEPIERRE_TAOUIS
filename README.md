@@ -85,3 +85,12 @@ Une partition est une portion contiguë d'un support de stockage (disque, carte 
 **Q (image). Qu'est-ce qu'une image ?**
 
 Une image disque est un fichier qui contient une copie bit à bit du contenu d'un support de stockage : table de partitions, partitions, systèmes de fichiers et données. Ici, sdcard.img est un fichier de 2 Go qui reproduit exactement ce que contiendra la carte SD.
+
+
+**TP2 : Accès à la LED**
+
+**Code User space**
+
+**Accès à la LED par son adresse**
+2. Quel est le nom du port sur lequel la LED est branchée ?
+La LED est branchée sur le portb. Il appartient au contrôleur GPIO gpio1.
