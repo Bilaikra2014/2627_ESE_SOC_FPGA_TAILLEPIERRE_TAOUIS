@@ -13,3 +13,22 @@ emb/u-boot/
 *.ko
 *.dtb
 zImage
+
+# Quartus Prime / Platform Designer build artifacts
+**/db/
+**/incremental_db/
+**/output_files/
+**/greybox_tmp/
+**/hc_output/
+**/simulation/
+*.sof
+*.rbf
+*.jic
+*.pof
+*.rpt
+*.summary
+*.smsg
+*.pin
+*.done
+*.qws
+emb/cdrom/
