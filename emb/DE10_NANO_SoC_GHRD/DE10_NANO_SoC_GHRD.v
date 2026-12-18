@@ -155,19 +155,83 @@ hdmi_generator #(
     .o_de        (hdmi_de)
 );
 
-// Instanciation du casse-briques
-breakout_game u_breakout_game (
-    .clk       (hdmi_pix_clk),
-    .reset_n   (hdmi_rst_n),
-    .x         (hdmi_x),
-    .y         (hdmi_y),
-    .new_frame (hdmi_new_frame),
-    .btn_left  (~KEY[1]),
-    .btn_right (~KEY[0]),
-    .r         (hdmi_r),
-    .g         (hdmi_g),
-    .b         (hdmi_b)
+// Décodage direct des deux encodeurs pour piloter les deux plateaux
+wire [31:0] enc_r_delta;
+wire [31:0] enc_l_delta;
+reg         enc_read_d;
+reg         paddle_bot_left_enc;
+reg         paddle_bot_right_enc;
+reg         paddle_top_left_enc;
+reg         paddle_top_right_enc;
+
+// On mémorise la direction sur le front de hdmi_new_frame
+// AVANT de remettre les encodeurs à zéro au cycle suivant
+always @(posedge hdmi_pix_clk or negedge hdmi_rst_n) begin
+    if (!hdmi_rst_n) begin
+        enc_read_d           <= 1'b0;
+        paddle_bot_left_enc  <= 1'b0;
+        paddle_bot_right_enc <= 1'b0;
+        paddle_top_left_enc  <= 1'b0;
+        paddle_top_right_enc <= 1'b0;
+    end else begin
+        enc_read_d <= hdmi_new_frame;
+        if (hdmi_new_frame) begin
+            paddle_bot_left_enc  <= (enc_r_delta[31] == 1'b1);
+            paddle_bot_right_enc <= (!enc_r_delta[31] && enc_r_delta != 32'd0);
+            paddle_top_left_enc  <= (enc_l_delta[31] == 1'b1);
+            paddle_top_right_enc <= (!enc_l_delta[31] && enc_l_delta != 32'd0);
+        end
+    end
+end
+
+encoder_avalon #(
+    .DEBOUNCE_CYCLES (10000) // ~0,13 ms à 74,25 MHz
+) u_enc_right (
+    .clk          (hdmi_pix_clk),
+    .reset_n      (hdmi_rst_n),
+    .avs_read     (enc_read_d),
+    .avs_readdata (enc_r_delta),
+    .enc_a        (ENC_RIGHT_A),
+    .enc_b        (ENC_RIGHT_B)
 );
+
+encoder_avalon #(
+    .DEBOUNCE_CYCLES (10000) // ~0,13 ms à 74,25 MHz
+) u_enc_left (
+    .clk          (hdmi_pix_clk),
+    .reset_n      (hdmi_rst_n),
+    .avs_read     (enc_read_d),
+    .avs_readdata (enc_l_delta),
+    .enc_a        (ENC_LEFT_A),
+    .enc_b        (ENC_LEFT_B)
+);
+
+// Conversion finale vers breakout_game (boutons KEY toujours actifs en secours pour le bas)
+wire paddle_bot_left  = (~KEY[1]) | paddle_bot_left_enc;
+wire paddle_bot_right = (~KEY[0]) | paddle_bot_right_enc;
+
+// Diagnostic visuel immédiat sur les LEDs de la DE10-Nano :
+assign LED[1] = ENC_RIGHT_A;
+assign LED[2] = ENC_RIGHT_B;
+assign LED[3] = paddle_bot_left_enc;
+assign LED[6] = paddle_bot_right_enc;
+
+// Instanciation du casse-briques (2 plateaux + 20 briques au milieu + balle jaune)
+breakout_game u_breakout_game (
+    .clk           (hdmi_pix_clk),
+    .reset_n       (hdmi_rst_n),
+    .x             (hdmi_x),
+    .y             (hdmi_y),
+    .new_frame     (hdmi_new_frame),
+    .btn_left      (paddle_bot_left),
+    .btn_right     (paddle_bot_right),
+    .btn_top_left  (paddle_top_left_enc),
+    .btn_top_right (paddle_top_right_enc),
+    .r             (hdmi_r),
+    .g             (hdmi_g),
+    .b             (hdmi_b)
+);
+
 // Connexion aux broches physiques de la DE10-Nano
 assign HDMI_TX_CLK = hdmi_pix_clk;
 assign HDMI_TX_HS  = hdmi_hs;
